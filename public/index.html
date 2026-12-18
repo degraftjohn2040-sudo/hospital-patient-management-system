@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#174f4b" />
+    <meta name="description" content="CareFlow hospital patient management dashboard" />
+    <title>CareFlow — Patient Management</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="CareFlow home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3Z"/></svg>
+        </span>
+        <span>CareFlow</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary navigation">
+        <button class="nav-item active" data-view="dashboard" type="button">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="patients" type="button">
+          <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+          <span>Patients</span>
+        </button>
+        <button class="nav-item" data-view="appointments" type="button">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+          <span>Appointments</span>
+        </button>
+        <button class="nav-item" data-view="staff" type="button">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Staff</span>
+        </button>
+        <button class="nav-item" data-view="reports" type="button">
+          <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 16 4-5 4 3 5-7"/></svg>
+          <span>Reports</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="nav-item" type="button" id="settingsButton">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.42 1.42-.06-.06A1.7 1.7 0 0 0 16.4 18a1.7 1.7 0 0 0-1 .64V19H13v-2.36a1.7 1.7 0 0 0-1-.64 1.7 1.7 0 0 0-1.88.34l-.06.06-1.42-1.42.06-.06A1.7 1.7 0 0 0 9 13.4a1.7 1.7 0 0 0-.64-1H6v-2h2.36a1.7 1.7 0 0 0 .64-1 1.7 1.7 0 0 0-.34-1.88l-.06-.06L10.02 4.1l.06.06A1.7 1.7 0 0 0 12 4.5a1.7 1.7 0 0 0 1-.64V2h2v2.36A1.7 1.7 0 0 0 16 5a1.7 1.7 0 0 0 1.88-.34l.06-.06 1.42 1.42-.06.06A1.7 1.7 0 0 0 19 8a1.7 1.7 0 0 0 .64 1H22v2h-2.36A1.7 1.7 0 0 0 19 12a1.7 1.7 0 0 0 .34 1.88l.06.06-1.42 1.42"/></svg>
+          <span>Settings</span>
+        </button>
+        <div class="profile">
+          <div class="avatar">NP</div>
+          <div>
+            <strong>Nora Patel</strong>
+            <span>Administrator</span>
+          </div>
+          <button class="icon-button" type="button" aria-label="Profile menu">•••</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-button" id="menuButton" type="button" aria-label="Toggle navigation">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="globalSearch" type="search" placeholder="Search patients, doctors, rooms..." aria-label="Search" />
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-button notification" type="button" aria-label="Notifications">
+            <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+            <span></span>
+          </button>
+          <button class="primary-button" id="addPatientButton" type="button">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <span>New patient</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section id="dashboardView">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow" id="todayLabel">Hospital overview</p>
+              <h1>Good morning, Nora</h1>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <article class="stat-card">
+              <div class="stat-icon teal"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></div>
+              <div><span>Total patients</span><strong id="totalPatients">0</strong><small class="positive">+12% this month</small></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon blue"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 16 4-5 4 3 5-7"/></svg></div>
+              <div><span>Current admissions</span><strong id="admissionsCount">0</strong><small>Across 6 wards</small></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon amber"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div>
+              <div><span>Appointments</span><strong>18</strong><small>5 remaining today</small></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon rose"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M12 8v8M8 12h8"/></svg></div>
+              <div><span>Critical cases</span><strong id="criticalCount">0</strong><small class="attention">Needs attention</small></div>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel patient-panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Recent patients</h2>
+                  <p>Latest activity across the hospital</p>
+                </div>
+                <button class="text-button" type="button" data-view-link="patients">View all <span>→</span></button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Patient</th><th>MRN</th><th>Diagnosis</th><th>Status</th><th></th></tr></thead>
+                  <tbody id="recentPatients"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <aside class="panel activity-panel">
+              <div class="panel-header">
+                <div><h2>Today's activity</h2><p>Live care updates</p></div>
+              </div>
+              <div class="timeline">
+                <div class="timeline-item"><span class="timeline-dot teal-dot"></span><div><strong>New admission</strong><p>Sofia Martinez · ICU</p><time>10 min ago</time></div></div>
+                <div class="timeline-item"><span class="timeline-dot blue-dot"></span><div><strong>Lab results ready</strong><p>Marcus Johnson · CBC</p><time>28 min ago</time></div></div>
+                <div class="timeline-item"><span class="timeline-dot amber-dot"></span><div><strong>Discharge reviewed</strong><p>Aisha Patel · Dr. Shah</p><time>1 hr ago</time></div></div>
+                <div class="timeline-item"><span class="timeline-dot rose-dot"></span><div><strong>Vitals flagged</strong><p>Eleanor Brooks · BP 156/92</p><time>2 hrs ago</time></div></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="patientsView" class="hidden">
+          <div class="page-heading">
+            <div><p class="eyebrow">Directory</p><h1>Patients</h1></div>
+          </div>
+          <div class="panel">
+            <div class="patient-toolbar">
+              <div class="filter-tabs" id="statusFilters">
+                <button class="filter-tab active" data-status="All" type="button">All <span id="allCount">0</span></button>
+                <button class="filter-tab" data-status="Stable" type="button">Stable</button>
+                <button class="filter-tab" data-status="Observation" type="button">Observation</button>
+                <button class="filter-tab" data-status="Critical" type="button">Critical</button>
+                <button class="filter-tab" data-status="Discharged" type="button">Discharged</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Patient</th><th>Age / Sex</th><th>Diagnosis</th><th>Room</th><th>Doctor</th><th>Status</th><th></th></tr></thead>
+                <tbody id="patientsTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="placeholderView" class="hidden">
+          <div class="page-heading"><div><p class="eyebrow">CareFlow</p><h1 id="placeholderTitle">Appointments</h1></div></div>
+          <div class="empty-state panel">
+            <div class="empty-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div>
+            <h2 id="placeholderName">Appointments</h2>
+            <p>This workspace is ready for your scheduling workflow.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div class="modal-backdrop" id="patientModal" hidden>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <header class="modal-header">
+          <div><p class="eyebrow">Patient record</p><h2 id="modalTitle">New patient</h2></div>
+          <button class="icon-button" id="closeModal" type="button" aria-label="Close">×</button>
+        </header>
+        <form id="patientForm">
+          <input type="hidden" name="id" />
+          <div class="form-grid">
+            <label class="full">Full name<input name="name" required placeholder="Patient name" /></label>
+            <label>Age<input name="age" type="number" min="0" max="130" required placeholder="Age" /></label>
+            <label>Gender<select name="gender" required><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option></select></label>
+            <label>Blood type<select name="bloodType"><option value="">Unknown</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label>
+            <label>Status<select name="status" required><option>Stable</option><option>Observation</option><option>Critical</option><option>Discharged</option></select></label>
+            <label>Phone<input name="phone" type="tel" placeholder="+1 202 555 0000" /></label>
+            <label>Email<input name="email" type="email" placeholder="patient@example.com" /></label>
+            <label class="full">Primary diagnosis<input name="diagnosis" placeholder="Diagnosis or reason for visit" /></label>
+            <label>Room / ward<input name="room" placeholder="Ward 1 · A01" /></label>
+            <label>Attending doctor<input name="doctor" placeholder="Dr. name" /></label>
+            <label>Admission date<input name="admitted" type="date" /></label>
+            <label>Allergies<input name="allergies" placeholder="None" /></label>
+          </div>
+          <footer class="modal-footer">
+            <button class="secondary-button" id="cancelModal" type="button">Cancel</button>
+            <button class="primary-button" type="submit">Save patient</button>
+          </footer>
+        </form>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
