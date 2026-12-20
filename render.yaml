@@ -31,6 +31,8 @@ services:
         sync: false
       - key: AUTH0_ROLE_CLAIM
         value: https://careflow.example.com/roles
+      - key: APP_TIME_ZONE
+        value: UTC
       - key: DB_POOL_MAX
         value: "5"
 

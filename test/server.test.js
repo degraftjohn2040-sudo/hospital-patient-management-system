@@ -7,6 +7,7 @@ const config = {
   nodeEnv: "test",
   port: 3000,
   baseUrl: "http://localhost:3000",
+  timeZone: "UTC",
   roleClaim: "https://careflow.example.com/roles",
 };
 
@@ -15,6 +16,7 @@ function makePool(role = "clinician") {
     async query(sql) {
       if (sql.includes("count(*)::int AS total")) return { rows: [{ total: 0 }], rowCount: 1 };
       if (sql.includes("count(*) FILTER")) return { rows: [{ total: 0, admissions: 0, critical: 0 }], rowCount: 1 };
+      if (sql.includes("SELECT count(*)::int AS count FROM appointments")) return { rows: [{ count: 0 }], rowCount: 1 };
       if (sql === "SELECT 1 FROM patients LIMIT 1") return { rows: [{ "?column?": 1 }], rowCount: 1 };
       return { rows: [], rowCount: 0 };
     },
@@ -79,6 +81,7 @@ test("requires explicit production secrets and HTTPS endpoints", () => {
   assert.throws(() => loadConfig(env), /AUTH0_BASE_URL must use HTTPS/);
   env.AUTH0_BASE_URL = "https://careflow.example.com";
   assert.equal(loadConfig(env).nodeEnv, "production");
+  assert.throws(() => loadConfig({ APP_TIME_ZONE: "Not/AZone" }), /APP_TIME_ZONE must be a valid IANA time zone/);
 });
 
 test("validates patient data and rejects unknown fields", () => {
@@ -87,11 +90,13 @@ test("validates patient data and rejects unknown fields", () => {
     age: 36,
     gender: "Other",
     status: "Stable",
+    bloodType: "",
   }), {
     name: "Casey Doe",
     age: 36,
     gender: "Other",
     status: "Stable",
+    bloodType: null,
   });
   assert.throws(() => validatePatient({ name: "Casey", gender: "Other", isAdmin: true }), /Unknown field/);
   assert.throws(() => validatePatient({ name: "Casey", gender: "Other", age: "36" }), /Age must be an integer/);
@@ -135,6 +140,8 @@ test("patient changes require an allowed role and same-origin request", async ()
       body: JSON.stringify({ name: "Casey Doe", gender: "Other" }),
     });
     assert.equal(response.status, 403);
+    const reports = await fetch(`${nurse.baseUrl}/api/reports/summary`);
+    assert.equal(reports.status, 403);
   } finally {
     await nurse.close();
   }

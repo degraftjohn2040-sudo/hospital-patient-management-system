@@ -35,17 +35,13 @@
           <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           <span>Staff</span>
         </button>
-        <button class="nav-item" data-view="reports" type="button">
+        <button class="nav-item" id="reportsNav" data-view="reports" type="button">
           <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 16 4-5 4 3 5-7"/></svg>
           <span>Reports</span>
         </button>
       </nav>
 
       <div class="sidebar-footer">
-        <button class="nav-item" type="button" id="settingsButton">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.42 1.42-.06-.06A1.7 1.7 0 0 0 16.4 18a1.7 1.7 0 0 0-1 .64V19H13v-2.36a1.7 1.7 0 0 0-1-.64 1.7 1.7 0 0 0-1.88.34l-.06.06-1.42-1.42.06-.06A1.7 1.7 0 0 0 9 13.4a1.7 1.7 0 0 0-.64-1H6v-2h2.36a1.7 1.7 0 0 0 .64-1 1.7 1.7 0 0 0-.34-1.88l-.06-.06L10.02 4.1l.06.06A1.7 1.7 0 0 0 12 4.5a1.7 1.7 0 0 0 1-.64V2h2v2.36A1.7 1.7 0 0 0 16 5a1.7 1.7 0 0 0 1.88-.34l.06-.06 1.42 1.42-.06.06A1.7 1.7 0 0 0 19 8a1.7 1.7 0 0 0 .64 1H22v2h-2.36A1.7 1.7 0 0 0 19 12a1.7 1.7 0 0 0 .34 1.88l.06.06-1.42 1.42"/></svg>
-          <span>Settings</span>
-        </button>
         <div class="profile">
           <div class="avatar">NP</div>
           <div>
@@ -64,13 +60,9 @@
         </button>
         <div class="search-wrap">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-          <input id="globalSearch" type="search" placeholder="Search patients, doctors, rooms..." aria-label="Search" />
+          <input id="globalSearch" type="search" placeholder="Search patients..." aria-label="Search patients" />
         </div>
         <div class="topbar-actions">
-          <button class="icon-button notification" type="button" aria-label="Notifications">
-            <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
-            <span></span>
-          </button>
           <button class="primary-button" id="addPatientButton" type="button">
             <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
             <span>New patient</span>
@@ -90,15 +82,15 @@
           <div class="stat-grid">
             <article class="stat-card">
               <div class="stat-icon teal"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></div>
-              <div><span>Total patients</span><strong id="totalPatients">0</strong><small class="positive">+12% this month</small></div>
+              <div><span>Total patients</span><strong id="totalPatients">0</strong><small>Registered records</small></div>
             </article>
             <article class="stat-card">
               <div class="stat-icon blue"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 16 4-5 4 3 5-7"/></svg></div>
-              <div><span>Current admissions</span><strong id="admissionsCount">0</strong><small>Across 6 wards</small></div>
+              <div><span>Current admissions</span><strong id="admissionsCount">0</strong><small>Not marked discharged</small></div>
             </article>
             <article class="stat-card">
               <div class="stat-icon amber"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div>
-              <div><span>Appointments</span><strong>—</strong><small>Scheduling module not configured</small></div>
+              <div><span>Appointments today</span><strong id="appointmentsCount">0</strong><small id="appointmentTimeZone">Facility time</small></div>
             </article>
             <article class="stat-card">
               <div class="stat-icon rose"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M12 8v8M8 12h8"/></svg></div>
@@ -127,9 +119,7 @@
               <div class="panel-header">
                 <div><h2>Today's activity</h2><p>Live care updates</p></div>
               </div>
-              <div class="timeline">
-                <div class="empty-activity" id="emptyActivity">No recent patient activity.</div>
-              </div>
+              <div class="timeline" id="todayAppointments"><div class="empty-activity">No appointments scheduled today.</div></div>
             </aside>
           </div>
         </section>
@@ -164,12 +154,70 @@
           </div>
         </section>
 
-        <section id="placeholderView" class="hidden">
-          <div class="page-heading"><div><p class="eyebrow">CareFlow</p><h1 id="placeholderTitle">Appointments</h1></div></div>
-          <div class="empty-state panel">
-            <div class="empty-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div>
-            <h2 id="placeholderName">Appointments</h2>
-            <p>This workspace is ready for your scheduling workflow.</p>
+        <section id="appointmentsView" class="hidden">
+          <div class="page-heading">
+            <div><p class="eyebrow">Care coordination</p><h1>Appointments</h1></div>
+            <button class="primary-button" id="newAppointmentButton" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New appointment</button>
+          </div>
+          <div class="panel">
+            <div class="patient-toolbar">
+              <div class="filter-tabs" id="appointmentFilters">
+                <button class="filter-tab active" data-appointment-status="All" type="button">All</button>
+                <button class="filter-tab" data-appointment-status="Scheduled" type="button">Scheduled</button>
+                <button class="filter-tab" data-appointment-status="Checked-in" type="button">Checked in</button>
+                <button class="filter-tab" data-appointment-status="Completed" type="button">Completed</button>
+                <button class="filter-tab" data-appointment-status="Cancelled" type="button">Cancelled</button>
+              </div>
+              <div class="table-filters">
+                <input id="appointmentSearch" type="search" placeholder="Search patient, clinician, MRN" aria-label="Search appointments" />
+                <label>From <input id="appointmentFrom" type="date" /></label>
+                <label>To <input id="appointmentTo" type="date" /></label>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date &amp; time</th><th>Patient</th><th>Clinician</th><th>Visit type</th><th>Duration</th><th>Status</th><th></th></tr></thead>
+                <tbody id="appointmentsTable"></tbody>
+              </table>
+            </div>
+            <div class="pagination"><span id="appointmentsPagination">0 appointments</span><div><button class="secondary-button" id="appointmentsPrevious" type="button">Previous</button><button class="secondary-button" id="appointmentsNext" type="button">Next</button></div></div>
+          </div>
+        </section>
+
+        <section id="staffView" class="hidden">
+          <div class="page-heading">
+            <div><p class="eyebrow">People &amp; permissions</p><h1>Care team</h1></div>
+            <button class="primary-button" id="addStaffButton" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add staff</button>
+          </div>
+          <div class="panel">
+            <div class="patient-toolbar staff-toolbar">
+              <p class="toolbar-note"><strong id="staffCount">0</strong> active team members</p>
+              <input id="staffSearch" type="search" placeholder="Search team members" aria-label="Search team members" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Team member</th><th>Role / title</th><th>Department</th><th>Email</th><th>Status</th><th></th></tr></thead>
+                <tbody id="staffTable"></tbody>
+              </table>
+            </div>
+            <div class="pagination"><span id="staffPagination">0 team members</span><div><button class="secondary-button" id="staffPrevious" type="button">Previous</button><button class="secondary-button" id="staffNext" type="button">Next</button></div></div>
+          </div>
+        </section>
+
+        <section id="reportsView" class="hidden">
+          <div class="page-heading">
+            <div><p class="eyebrow">Operational insights</p><h1>Reports</h1></div>
+            <button class="secondary-button" id="exportReportButton" type="button">Export aggregate CSV</button>
+          </div>
+          <div class="report-toolbar panel">
+          <label>From <input id="reportFrom" type="date" /></label>
+          <label>To <input id="reportTo" type="date" /></label>
+            <button class="primary-button" id="runReportButton" type="button">Run report</button>
+          </div>
+          <div class="report-grid">
+            <article class="panel report-card"><div class="panel-header"><div><h2>Patients by status</h2><p>Current patient census</p></div></div><div class="chart" id="patientStatusChart"></div></article>
+            <article class="panel report-card"><div class="panel-header"><div><h2>Appointments</h2><p>Selected date range</p></div></div><div class="chart" id="appointmentStatusChart"></div></article>
+            <article class="panel report-card wide"><div class="panel-header"><div><h2>Admissions trend</h2><p>Admissions recorded by day</p></div></div><div class="trend-chart" id="admissionsChart"></div></article>
           </div>
         </section>
       </div>
@@ -201,6 +249,41 @@
             <button class="secondary-button" id="cancelModal" type="button">Cancel</button>
             <button class="primary-button" type="submit">Save patient</button>
           </footer>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="appointmentModal" hidden>
+      <section class="modal compact-modal" role="dialog" aria-modal="true" aria-labelledby="appointmentModalTitle">
+        <header class="modal-header"><div><p class="eyebrow">Care coordination</p><h2 id="appointmentModalTitle">New appointment</h2></div><button class="icon-button" data-close-modal="appointmentModal" type="button" aria-label="Close">×</button></header>
+        <form id="appointmentForm">
+          <input type="hidden" name="id" />
+          <div class="form-grid">
+            <label class="full">Find patient<input id="appointmentPatientSearch" type="search" placeholder="Search name or medical record number" /></label>
+            <label class="full">Patient<select name="patientId" id="appointmentPatient" required><option value="">Select a patient</option></select></label>
+            <label class="full">Clinician<select name="clinicianId" id="appointmentClinician" required><option value="">Select a clinician</option></select></label>
+            <label class="full">Date and time (<span id="appointmentTimezoneLabel">UTC</span>)<input name="startsAt" type="datetime-local" required /></label>
+            <label>Duration<select name="durationMinutes"><option>15</option><option selected>30</option><option>45</option><option>60</option><option>90</option><option>120</option></select></label>
+            <label>Visit type<select name="visitType"><option>General visit</option><option>Follow-up</option><option>Consultation</option><option>Procedure</option><option>Imaging</option><option>Lab</option></select></label>
+          </div>
+          <footer class="modal-footer"><button class="secondary-button" data-close-modal="appointmentModal" type="button">Cancel</button><button class="primary-button" id="saveAppointmentButton" type="submit">Schedule appointment</button></footer>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="staffModal" hidden>
+      <section class="modal compact-modal" role="dialog" aria-modal="true" aria-labelledby="staffModalTitle">
+        <header class="modal-header"><div><p class="eyebrow">Team directory</p><h2 id="staffModalTitle">Add staff member</h2></div><button class="icon-button" data-close-modal="staffModal" type="button" aria-label="Close">×</button></header>
+        <form id="staffForm">
+          <div class="form-grid">
+            <label class="full">Full name<input name="name" required maxlength="255" placeholder="Staff member name" /></label>
+            <label class="full">Work email<input name="email" type="email" required maxlength="255" placeholder="name@hospital.org" /></label>
+            <label>Title<input name="title" required maxlength="120" placeholder="Registered nurse" /></label>
+            <label>Department<input name="department" required maxlength="120" placeholder="Emergency" /></label>
+            <label class="checkbox-label"><input name="appointmentProvider" type="checkbox" /> Can provide appointments</label>
+          </div>
+          <p class="form-note">Login access and application roles are managed in your Auth0 organization.</p>
+          <footer class="modal-footer"><button class="secondary-button" data-close-modal="staffModal" type="button">Cancel</button><button class="primary-button" type="submit">Add team member</button></footer>
         </form>
       </section>
     </div>

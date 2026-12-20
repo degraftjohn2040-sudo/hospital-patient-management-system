@@ -6,6 +6,8 @@ import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import { auth } from "express-openid-connect";
 import { Pool } from "pg";
+import { mountClinicalRoutes } from "./clinical-routes.js";
+import { validUuid } from "./validation.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(root, "public");
@@ -45,9 +47,15 @@ export function loadConfig(env = process.env) {
     sessionSecret: env.AUTH0_SECRET,
     audience: env.AUTH0_AUDIENCE,
     roleClaim: env.AUTH0_ROLE_CLAIM || "https://careflow.example.com/roles",
+    timeZone: env.APP_TIME_ZONE || "UTC",
   };
   if (!Number.isInteger(config.port) || config.port < 1 || config.port > 65535) {
     throw new Error("PORT must be an integer between 1 and 65535");
+  }
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: config.timeZone });
+  } catch {
+    throw new Error("APP_TIME_ZONE must be a valid IANA time zone");
   }
   if (config.nodeEnv === "production") {
     for (const name of ["DATABASE_URL", "AUTH0_BASE_URL", "AUTH0_ISSUER_BASE_URL", "AUTH0_CLIENT_ID", "AUTH0_CLIENT_SECRET", "AUTH0_SECRET", "AUTH0_AUDIENCE"]) {
@@ -112,6 +120,10 @@ export function validatePatient(input, { partial = false } = {}) {
     }
     if (typeof patient[key] !== "string") throw new Error(`${key} must be a string`);
     patient[key] = patient[key].trim();
+    if (!patient[key] && !["name", "gender", "status"].includes(key)) {
+      patient[key] = null;
+      continue;
+    }
     const maxLength = key === "diagnosis" || key === "allergies" ? 2000 : 255;
     if (patient[key].length > maxLength) throw new Error(`${key} exceeds ${maxLength} characters`);
   }
@@ -181,10 +193,6 @@ async function inTransaction(pool, callback) {
   }
 }
 
-function validUuid(value) {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
-}
-
 export function createApp({ pool, authMiddleware, config }) {
   if (!pool) throw new Error("A PostgreSQL pool is required");
   if (!authMiddleware) throw new Error("An Auth0 middleware is required");
@@ -224,6 +232,7 @@ export function createApp({ pool, authMiddleware, config }) {
     if (!req.oidc?.isAuthenticated?.()) return res.redirect("/login");
     res.sendFile(path.join(publicDir, "index.html"));
   });
+  app.get("/favicon.ico", (_req, res) => res.status(204).end());
   app.use(express.static(publicDir, { index: false, maxAge: config.nodeEnv === "production" ? "1h" : 0 }));
 
   app.get("/api/session", (req, res) => {
@@ -232,14 +241,17 @@ export function createApp({ pool, authMiddleware, config }) {
     res.json({
       name: user.name || user.nickname || user.email || "Care team member",
       roles: actorRoles(req, config.roleClaim),
+      timeZone: config.timeZone,
     });
   });
 
   const canRead = requireRoles(config.roleClaim, ["admin", "clinician", "nurse"]);
   const canWrite = requireRoles(config.roleClaim, ["admin", "clinician"]);
 
+  mountClinicalRoutes(app, { pool, config, inTransaction, audit });
+
   app.get("/api/dashboard", canRead, async (req, res) => {
-    const [summary, recent] = await Promise.all([
+    const [summary, recent, todayAppointments, todayAppointmentCount] = await Promise.all([
       pool.query(`
         SELECT count(*)::int AS total,
           count(*) FILTER (WHERE status <> 'Discharged')::int AS admissions,
@@ -247,11 +259,38 @@ export function createApp({ pool, authMiddleware, config }) {
         FROM patients
       `),
       pool.query("SELECT * FROM patients ORDER BY created_at DESC LIMIT 5"),
+      pool.query(
+        `SELECT a.*, p.name AS patient_name, p.mrn AS patient_mrn, s.display_name AS clinician_name
+         FROM appointments a JOIN patients p ON p.id = a.patient_id JOIN staff s ON s.id = a.clinician_id
+         WHERE a.starts_at >= ((now() AT TIME ZONE $1)::date::timestamp AT TIME ZONE $1)
+           AND a.starts_at < (((now() AT TIME ZONE $1)::date + 1)::timestamp AT TIME ZONE $1)
+           AND a.status <> 'Cancelled'
+         ORDER BY a.starts_at LIMIT 5`,
+        [config.timeZone]
+      ),
+      pool.query(
+        `SELECT count(*)::int AS count FROM appointments
+         WHERE starts_at >= ((now() AT TIME ZONE $1)::date::timestamp AT TIME ZONE $1)
+           AND starts_at < (((now() AT TIME ZONE $1)::date + 1)::timestamp AT TIME ZONE $1)
+           AND status IN ('Scheduled', 'Checked-in')`,
+        [config.timeZone]
+      ),
     ]);
-    await inTransaction(pool, (client) => audit(client, req, "view_dashboard", null, { resultCount: recent.rowCount }));
+    await inTransaction(pool, (client) => audit(client, req, "view_dashboard", null, {
+      patientCount: recent.rowCount,
+      appointmentCount: todayAppointments.rowCount,
+    }));
     res.json({
       ...summary.rows[0],
       recent: recent.rows.map(patientFromRow),
+      appointmentsToday: todayAppointmentCount.rows[0].count,
+      todayAppointments: todayAppointments.rows.map((row) => ({
+        id: row.id,
+        patientName: row.patient_name,
+        clinicianName: row.clinician_name,
+        startsAt: row.starts_at,
+        status: row.status,
+      })),
     });
   });
 

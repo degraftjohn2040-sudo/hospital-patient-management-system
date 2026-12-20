@@ -9,7 +9,7 @@
     "migrate": "node migrate.js",
     "dev": "node --watch server.js",
     "test": "node --test",
-    "check": "node --check server.js && node --check migrate.js && node --check public/app.js"
+    "check": "node --check server.js && node --check migrate.js && node --check clinical-routes.js && node --check validation.js && node --check public/app.js && node --check public/date-time.js"
   },
   "engines": {
     "node": ">=22"

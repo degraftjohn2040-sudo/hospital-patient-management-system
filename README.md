@@ -13,7 +13,10 @@ A secure-by-default patient management service and responsive clinical dashboard
 - PostgreSQL persistence, bounded connection pooling, indexes, and versioned schema migration
 - Patient create, read, and update endpoints with strict input validation
 - Paginated, parameterized search and status filtering
-- Transactional audit records for patient and dashboard access
+- Staff directory with admin-managed appointment-provider eligibility
+- Appointment scheduling with state transitions, timezone-aware inputs, and concurrent booking conflict protection
+- Aggregate operational reports with CSV export that excludes patient identifiers
+- Transactional audit records for patient, staff, appointment, dashboard, and report access
 - Security headers, same-origin checks on writes, request body limits, and rate limiting
 - Health and readiness probes, graceful shutdown, container build, and Render blueprint
 - Empty patient database by default; no fabricated patient/health data
@@ -78,9 +81,19 @@ All `/api` endpoints except health probes require a signed-in user. Data endpoin
 | `GET` | `/api/session` | Signed in | Current display name and roles |
 | `GET` | `/api/dashboard` | Read role | Aggregate counts and five recent records |
 | `GET` | `/api/patients?page=1&pageSize=25&search=&status=All` | Read role | Paginated patient search |
+| `GET` | `/api/patient-options?search=` | Read role | Minimal patient lookup for scheduling |
 | `GET` | `/api/patients/:id` | Read role | One record |
 | `POST` | `/api/patients` | Write role, same origin | Create a patient |
 | `PATCH` | `/api/patients/:id` | Write role, same origin | Update selected fields |
+| `GET` | `/api/staff` | Care team | Paginated staff directory |
+| `POST` | `/api/staff` | Admin, same origin | Add a staff profile |
+| `PATCH` | `/api/staff/:id` | Admin, same origin | Update or deactivate a profile |
+| `GET` | `/api/providers` | Care team | List active appointment providers |
+| `GET` | `/api/appointments` | Care team | Filter and page through scheduled appointments |
+| `POST` | `/api/appointments` | Care team, same origin | Schedule without overlapping clinician bookings |
+| `PATCH` | `/api/appointments/:id` | Care team, same origin | Reschedule or advance a valid appointment status |
+| `GET` | `/api/reports/summary?from=YYYY-MM-DD&to=YYYY-MM-DD` | Admin or clinician | Aggregate patient and appointment statistics |
+| `GET` | `/api/reports/export?from=YYYY-MM-DD&to=YYYY-MM-DD` | Admin or clinician | Download aggregate admissions CSV |
 
 `DELETE` is intentionally not exposed; use a documented correction/retention workflow rather than hard deletion of clinical records.
 
@@ -92,11 +105,11 @@ curl -b cookies.txt 'https://your-service.onrender.com/api/patients?page=1&pageS
 
 ## Configuration
 
-See [.env.example](.env.example). Production requires `DATABASE_URL`, `AUTH0_BASE_URL`, `AUTH0_ISSUER_BASE_URL`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET` (32+ chars), and `AUTH0_AUDIENCE`. Configure database TLS and Auth0 connection policies at the provider. `DB_POOL_MAX` defaults to 5; set it so the sum of all instances' pool sizes stays below the managed database connection limit.
+See [.env.example](.env.example). Production requires `DATABASE_URL`, `AUTH0_BASE_URL`, `AUTH0_ISSUER_BASE_URL`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET` (32+ chars), and `AUTH0_AUDIENCE`. Set `APP_TIME_ZONE` to the facility's IANA timezone (for example `America/Chicago`) so reports, dashboard counts, and appointment entry use consistent facility dates; times are stored in UTC. Configure database TLS and Auth0 connection policies at the provider. `DB_POOL_MAX` defaults to 5; set it so the sum of all instances' pool sizes stays below the managed database connection limit.
 
 ## Data protection and deployment readiness
 
-This repository implements meaningful application controls, but **a codebase cannot certify a healthcare service as production/compliance-ready**. Do not use real PHI until your organization has completed a threat model, security review/penetration test, access-control review, incident response plan, disaster-recovery test, data retention and deletion policy, audit-log monitoring, and legal/compliance review. Confirm the hosting, identity, logging, backup, and support vendors' contractual eligibility and required agreements for your jurisdiction (including a BAA where applicable). The app does not yet include MFA enforcement, field-level encryption, configurable tenant/site boundaries, export workflows, consent management, or clinical workflow validation. Use synthetic data until these gaps are addressed and signed off.
+This repository implements meaningful application controls, but **a codebase cannot certify a healthcare service as production/compliance-ready**. Do not use real PHI until your organization has completed a threat model, security review/penetration test, access-control review, incident response plan, disaster-recovery test, data retention and deletion policy, audit-log monitoring, and legal/compliance review. Confirm the hosting, identity, logging, backup, and support vendors' contractual eligibility and required agreements for your jurisdiction (including a BAA where applicable). Organization-specific MFA enforcement, field-level encryption, tenant/site boundaries, patient-level export and correction workflows, consent management, EHR interoperability, and clinical workflow validation still require design and approval. Use synthetic data until these controls are addressed and signed off.
 
 Audit rows intentionally avoid storing patient details. Define and test an approved audit retention strategy before deploying. Database backups, encryption-at-rest and in-transit, log retention, and administrator access must be configured and verified in Render/Auth0.
 

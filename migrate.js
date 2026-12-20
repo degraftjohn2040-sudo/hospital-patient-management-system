@@ -1,13 +1,15 @@
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Pool } from "pg";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const migrationPath = path.join(root, "migrations", "001_initial.sql");
+const migrationsDir = path.join(root, "migrations");
 
 export async function migrate(pool) {
-  const migration = await readFile(migrationPath, "utf8");
+  const migrationFiles = (await readdir(migrationsDir))
+    .filter((name) => /^\d{3}_[a-z0-9_]+\.sql$/.test(name))
+    .sort();
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -18,10 +20,13 @@ export async function migrate(pool) {
         applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
       )
     `);
-    const existing = await client.query("SELECT version FROM schema_migrations WHERE version = $1", ["001_initial"]);
-    if (existing.rowCount === 0) {
+    for (const filename of migrationFiles) {
+      const version = filename.replace(/\.sql$/, "");
+      const existing = await client.query("SELECT version FROM schema_migrations WHERE version = $1", [version]);
+      if (existing.rowCount > 0) continue;
+      const migration = await readFile(path.join(migrationsDir, filename), "utf8");
       await client.query(migration);
-      await client.query("INSERT INTO schema_migrations (version) VALUES ($1)", ["001_initial"]);
+      await client.query("INSERT INTO schema_migrations (version) VALUES ($1)", [version]);
     }
     await client.query("COMMIT");
   } catch (error) {
