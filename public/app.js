@@ -1,7 +1,11 @@
 const state = {
   patients: [],
+  recent: [],
+  total: 0,
   status: "All",
   search: "",
+  page: 1,
+  pageSize: 25,
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -17,63 +21,68 @@ function initials(name = "") {
 }
 
 async function api(path, options = {}) {
-  const response = await fetch(path, {
-    ...options,
-    headers: options.body ? { "Content-Type": "application/json" } : undefined,
-  });
+  const headers = new Headers(options.headers || {});
+  if (options.body) headers.set("Content-Type", "application/json");
+  const response = await fetch(path, { ...options, headers });
   const body = await response.json();
   if (!response.ok) throw new Error(body.error || "Request failed");
   return body;
 }
 
 async function loadPatients() {
-  state.patients = await api("/api/patients");
-  render();
+  const params = new URLSearchParams({
+    page: String(state.page),
+    pageSize: String(state.pageSize),
+    search: state.search,
+    status: state.status,
+  });
+  const result = await api(`/api/patients?${params}`);
+  state.patients = result.data;
+  state.total = result.pagination.total;
+  renderPatients();
 }
 
-function statusClass(status) {
-  return `status-${String(status).toLowerCase()}`;
+async function loadDashboard() {
+  const data = await api("/api/dashboard");
+  $("#totalPatients").textContent = data.total;
+  $("#admissionsCount").textContent = data.admissions;
+  $("#criticalCount").textContent = data.critical;
+  state.recent = data.recent;
+  $("#recentPatients").innerHTML = state.recent.map((patient) => `
+    <tr>
+      <td><div class="patient-cell"><div class="patient-avatar">${escapeHtml(initials(patient.name))}</div><div><strong>${escapeHtml(patient.name)}</strong><span>${escapeHtml(patient.mrn)}</span></div></div></td>
+      <td>${escapeHtml(patient.mrn)}</td>
+      <td>${escapeHtml(patient.diagnosis || "—")}</td>
+      <td><span class="status status-${escapeHtml(patient.status.toLowerCase())}">${escapeHtml(patient.status)}</span></td>
+      <td><button class="row-action" type="button" data-edit="${escapeHtml(patient.id)}" aria-label="Edit ${escapeHtml(patient.name)}">•••</button></td>
+    </tr>`).join("");
+  $("#emptyActivity").classList.toggle("hidden", state.recent.length > 0);
+  if (state.recent.length === 0) $("#recentPatients").innerHTML = '<tr><td class="empty-row" colspan="5">No patient records yet.</td></tr>';
 }
 
 function patientRow(patient) {
   return `
     <tr>
       <td><div class="patient-cell"><div class="patient-avatar">${escapeHtml(initials(patient.name))}</div><div><strong>${escapeHtml(patient.name)}</strong><span>${escapeHtml(patient.mrn)}</span></div></div></td>
-      <td>${escapeHtml(patient.age || "—")} / ${escapeHtml(patient.gender || "—")}</td>
+      <td>${escapeHtml(patient.age ?? "—")} / ${escapeHtml(patient.gender || "—")}</td>
       <td>${escapeHtml(patient.diagnosis || "—")}</td>
       <td>${escapeHtml(patient.room || "—")}</td>
       <td>${escapeHtml(patient.doctor || "—")}</td>
-      <td><span class="status ${statusClass(patient.status)}">${escapeHtml(patient.status)}</span></td>
+      <td><span class="status status-${escapeHtml(patient.status.toLowerCase())}">${escapeHtml(patient.status)}</span></td>
       <td><button class="row-action" type="button" data-edit="${escapeHtml(patient.id)}" aria-label="Edit ${escapeHtml(patient.name)}">•••</button></td>
     </tr>`;
 }
 
-function render() {
-  const patients = state.patients;
-  const active = patients.filter((patient) => patient.status !== "Discharged");
-  $("#totalPatients").textContent = patients.length;
-  $("#admissionsCount").textContent = active.length;
-  $("#criticalCount").textContent = patients.filter((patient) => patient.status === "Critical").length;
-  $("#allCount").textContent = patients.length;
-
-  const filtered = patients.filter((patient) => {
-    const matchesStatus = state.status === "All" || patient.status === state.status;
-    const haystack = [patient.name, patient.mrn, patient.diagnosis, patient.doctor, patient.room].join(" ").toLowerCase();
-    return matchesStatus && haystack.includes(state.search.toLowerCase());
-  });
-
-  $("#recentPatients").innerHTML = patients.slice(0, 5).map((patient) => `
-    <tr>
-      <td><div class="patient-cell"><div class="patient-avatar">${escapeHtml(initials(patient.name))}</div><div><strong>${escapeHtml(patient.name)}</strong><span>${escapeHtml(patient.age)} yrs · ${escapeHtml(patient.gender)}</span></div></div></td>
-      <td>${escapeHtml(patient.mrn)}</td>
-      <td>${escapeHtml(patient.diagnosis || "—")}</td>
-      <td><span class="status ${statusClass(patient.status)}">${escapeHtml(patient.status)}</span></td>
-      <td><button class="row-action" type="button" data-edit="${escapeHtml(patient.id)}" aria-label="Edit ${escapeHtml(patient.name)}">•••</button></td>
-    </tr>`).join("");
-
-  $("#patientsTable").innerHTML = filtered.length
-    ? filtered.map(patientRow).join("")
-    : `<tr><td colspan="7" style="height:160px;text-align:center;color:#87938f">No patients match your filters.</td></tr>`;
+function renderPatients() {
+  $("#patientsTable").innerHTML = state.patients.length
+    ? state.patients.map(patientRow).join("")
+    : '<tr><td class="empty-row" colspan="7">No patients match your filters.</td></tr>';
+  $("#allCount").textContent = state.total;
+  const first = state.total === 0 ? 0 : (state.page - 1) * state.pageSize + 1;
+  const last = Math.min(state.page * state.pageSize, state.total);
+  $("#paginationLabel").textContent = `${first}–${last} of ${state.total} patients`;
+  $("#previousPage").disabled = state.page <= 1;
+  $("#nextPage").disabled = last >= state.total;
 }
 
 function setView(view) {
@@ -123,13 +132,21 @@ async function savePatient(event) {
   const form = new FormData(event.currentTarget);
   const id = form.get("id");
   const patient = Object.fromEntries([...form.entries()].filter(([key]) => key !== "id"));
-  for (const key of ["age"]) patient[key] = Number(patient[key]);
+  patient.age = Number(patient.age);
   try {
-    if (id) await api(`/api/patients/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(patient) });
+    if (id) await api(`/api/patients/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(patient) });
     else await api("/api/patients", { method: "POST", body: JSON.stringify(patient) });
     closeModal();
-    await loadPatients();
+    await Promise.all([loadPatients(), loadDashboard()]);
     showToast(id ? "Patient record updated" : "Patient added successfully");
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
+async function refreshPatients() {
+  try {
+    await loadPatients();
   } catch (error) {
     showToast(error.message);
   }
@@ -147,28 +164,56 @@ $("#patientForm").addEventListener("submit", savePatient);
 $("#menuButton").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
 $("#globalSearch").addEventListener("input", (event) => {
   state.search = event.target.value;
-  render();
+  state.page = 1;
   if (event.target.value && $("#patientsView").classList.contains("hidden")) setView("patients");
+  clearTimeout(window.searchTimer);
+  window.searchTimer = setTimeout(refreshPatients, 250);
 });
 
 $("#statusFilters").addEventListener("click", (event) => {
   const button = event.target.closest("[data-status]");
   if (!button) return;
   state.status = button.dataset.status;
+  state.page = 1;
   $$(".filter-tab").forEach((tab) => tab.classList.toggle("active", tab === button));
-  render();
+  refreshPatients();
+});
+
+$("#previousPage").addEventListener("click", () => {
+  if (state.page > 1) {
+    state.page--;
+    refreshPatients();
+  }
+});
+$("#nextPage").addEventListener("click", () => {
+  if (state.page * state.pageSize < state.total) {
+    state.page++;
+    refreshPatients();
+  }
 });
 
 document.addEventListener("click", (event) => {
   const editButton = event.target.closest("[data-edit]");
-  if (editButton) openModal(state.patients.find((patient) => patient.id === editButton.dataset.edit));
+  if (editButton) {
+    const patient = [...state.patients, ...state.recent].find((item) => item.id === editButton.dataset.edit);
+    if (patient) openModal(patient);
+  }
 });
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeModal();
 });
 
+async function initialize() {
+  try {
+    const [session] = await Promise.all([api("/api/session"), loadDashboard(), loadPatients()]);
+    $("#profileName").textContent = session.name;
+    $("#profileRole").textContent = session.roles.join(", ") || "Authenticated staff";
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
 const now = new Date();
 $("#todayLabel").textContent = now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
-
-loadPatients().catch((error) => showToast(error.message));
+initialize();
