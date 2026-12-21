@@ -11,7 +11,7 @@ const state = {
   report: null,
   total: 0,
   roles: [],
-  timeZone: "UTC",
+  timeZone: "Africa/Accra",
   status: "All",
   appointmentStatus: "All",
   appointmentSearch: "",
@@ -38,7 +38,7 @@ function initials(name = "") {
 }
 
 function formatTime(value, options = {}) {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat("en-GH", {
     timeZone: state.timeZone,
     dateStyle: "medium",
     timeStyle: "short",
@@ -47,7 +47,7 @@ function formatTime(value, options = {}) {
 }
 
 function formatClock(value) {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat("en-GH", {
     timeZone: state.timeZone,
     hour: "numeric",
     minute: "2-digit",
@@ -93,11 +93,11 @@ async function loadDashboard() {
     ? state.recent.map((patient) => `
       <tr>
         <td><div class="patient-cell"><div class="patient-avatar">${escapeHtml(initials(patient.name))}</div><div><strong>${escapeHtml(patient.name)}</strong><span>${escapeHtml(patient.mrn)}</span></div></div></td>
-        <td>${escapeHtml(patient.mrn)}</td><td>${escapeHtml(patient.diagnosis || "—")}</td>
+        <td>${escapeHtml(patient.diagnosis || "—")}</td>
         <td><span class="status status-${escapeHtml(patient.status.toLowerCase())}">${escapeHtml(patient.status)}</span></td>
         <td><button class="row-action" type="button" data-edit-patient="${escapeHtml(patient.id)}" aria-label="Edit ${escapeHtml(patient.name)}">•••</button></td>
       </tr>`).join("")
-    : '<tr><td class="empty-row" colspan="5">No patient records yet.</td></tr>';
+    : '<tr><td class="empty-row" colspan="4">No patient records yet.</td></tr>';
 
   $("#todayAppointments").innerHTML = data.todayAppointments.length
     ? data.todayAppointments.map((appointment, index) => `
@@ -220,7 +220,7 @@ async function loadReport() {
     ? days.map((day) => `
       <div class="trend-column" title="${escapeHtml(day.day)}: ${escapeHtml(day.count)} admissions">
         <span>${escapeHtml(day.count)}</span><div style="height:${Math.max(4, Math.round(day.count / max * 110))}px"></div>
-        <small>${escapeHtml(new Intl.DateTimeFormat(undefined, { timeZone: "UTC", month: "short", day: "numeric" }).format(new Date(`${day.day}T12:00:00Z`)))}</small>
+        <small>${escapeHtml(new Intl.DateTimeFormat("en-GH", { timeZone: "UTC", month: "short", day: "numeric" }).format(new Date(`${day.day}T12:00:00Z`)))}</small>
       </div>`).join("")
     : '<div class="empty-activity">No admissions were recorded in this period.</div>';
 }
@@ -559,7 +559,7 @@ async function initialize() {
   try {
     const session = await api("/api/session");
     state.roles = session.roles;
-    state.timeZone = session.timeZone || "UTC";
+    state.timeZone = session.timeZone || "Africa/Accra";
     updateDateLabel();
     $("#profileName").textContent = session.name;
     $(".profile .avatar").textContent = initials(session.name);
@@ -579,7 +579,7 @@ async function initialize() {
 }
 
 function updateDateLabel() {
-  $("#todayLabel").textContent = new Intl.DateTimeFormat(undefined, {
+  $("#todayLabel").textContent = new Intl.DateTimeFormat("en-GH", {
     timeZone: state.timeZone,
     weekday: "long",
     month: "long",

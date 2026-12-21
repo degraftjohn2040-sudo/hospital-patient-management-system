@@ -157,6 +157,10 @@ export function mountClinicalRoutes(app, { pool, config, inTransaction, audit })
       `SELECT id, name, mrn FROM patients ${where} ORDER BY created_at DESC LIMIT $${values.length}`,
       values
     );
+    await inTransaction(pool, (client) => audit(client, req, "lookup_patient_options", null, {
+      resultCount: result.rowCount,
+      searchUsed: Boolean(search),
+    }));
     res.json({
       data: result.rows.map((row) => ({
         id: row.id,

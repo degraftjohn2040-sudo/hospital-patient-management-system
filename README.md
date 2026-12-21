@@ -53,7 +53,9 @@ exports.onExecutePostLogin = async (event, api) => {
 
 Set `AUTH0_ROLE_CLAIM` to the same HTTPS namespace. This app's roles are deliberately coarse-grained. Before clinical deployment, establish organization-specific least-privilege access rules and review every data field and action with your privacy/security team.
 
-## Render deployment
+## Render demo deployment (not approved for Ghana-resident patient data)
+
+The Render/Auth0 example is retained for evaluation only. This repository does not pin or verify Ghana-only locations for application compute, PostgreSQL, backups, logs, support access, or identity data. **Do not put a Ghana hospital's real patient or health data into this deployment path** when the contract requires all such data to remain in Ghana.
 
 1. Create an Auth0 Regular Web Application and API; configure their callback and logout URLs to the deployed Render service URL.
 2. Create a Render Blueprint from this repository. It provisions the web service and private managed PostgreSQL database.
@@ -105,13 +107,15 @@ curl -b cookies.txt 'https://your-service.onrender.com/api/patients?page=1&pageS
 
 ## Configuration
 
-See [.env.example](.env.example). Production requires `DATABASE_URL`, `AUTH0_BASE_URL`, `AUTH0_ISSUER_BASE_URL`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET` (32+ chars), and `AUTH0_AUDIENCE`. Set `APP_TIME_ZONE` to the facility's IANA timezone (for example `America/Chicago`) so reports, dashboard counts, and appointment entry use consistent facility dates; times are stored in UTC. Configure database TLS and Auth0 connection policies at the provider. `DB_POOL_MAX` defaults to 5; set it so the sum of all instances' pool sizes stays below the managed database connection limit.
+See [.env.example](.env.example). Production requires `DATABASE_URL`, `AUTH0_BASE_URL`, `AUTH0_ISSUER_BASE_URL`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET` (32+ chars), and `AUTH0_AUDIENCE`. The default facility timezone is `Africa/Accra`; set `APP_TIME_ZONE` to the facility's IANA timezone so date ranges and appointment entry use consistent facility dates. Appointment timestamps are stored in UTC. **A timezone setting does not establish data residency.** Select and verify an approved Ghana-hosted or hospital-operated environment for compute, database, identity, logs, backups, disaster recovery, and support access before any Ghana patient data is processed. `DB_POOL_MAX` defaults to 5; set it so the sum of all instances' pool sizes stays below the managed database connection limit.
 
 ## Data protection and deployment readiness
 
-This repository implements meaningful application controls, but **a codebase cannot certify a healthcare service as production/compliance-ready**. Do not use real PHI until your organization has completed a threat model, security review/penetration test, access-control review, incident response plan, disaster-recovery test, data retention and deletion policy, audit-log monitoring, and legal/compliance review. Confirm the hosting, identity, logging, backup, and support vendors' contractual eligibility and required agreements for your jurisdiction (including a BAA where applicable). Organization-specific MFA enforcement, field-level encryption, tenant/site boundaries, patient-level export and correction workflows, consent management, EHR interoperability, and clinical workflow validation still require design and approval. Use synthetic data until these controls are addressed and signed off.
+This repository implements meaningful application controls, but **a codebase cannot certify a healthcare service as production-ready or legally compliant**. For a Ghana hospital, have qualified Ghanaian privacy and healthcare counsel determine applicable obligations, including the Data Protection Act, 2012 (Act 843), Data Protection Commission registration, health-data handling, patient rights/consent, retention, incident reporting, processor contracts, and any cross-border restrictions. This is a checklist for review, not legal advice or a compliance claim.
 
-Audit rows intentionally avoid storing patient details. Define and test an approved audit retention strategy before deploying. Database backups, encryption-at-rest and in-transit, log retention, and administrator access must be configured and verified in Render/Auth0.
+Before a pilot, the hospital must approve the deployment architecture and verify in writing the physical/contractual locations and access paths for compute, database, identity, backups, logs, support, and disaster recovery. The current Render/Auth0 example is not cleared for Ghana-only data residency. Complete a threat model, independent security assessment, least-privilege review, MFA enforcement, incident response and restore tests, audit monitoring/retention, privacy notices and workflows, and clinical validation. The app currently has coarse roles without per-ward or per-patient restrictions, audit records are held in the same operational database rather than an independently tamper-evident log, and the current data model and workflows have not been mapped to this hospital's registration, consent, NHIS, referral, pharmacy, laboratory, or national interoperability requirements. Scope and validate these with the buyer before proposing delivery dates or claiming integration.
+
+Audit rows intentionally avoid storing patient details. Define and test an approved audit retention strategy before deploying. Database backups, encryption-at-rest and in-transit, log retention, and administrator access must be configured and verified with the selected Ghana-resident providers. Use synthetic data until the buyer and its advisers sign off on these controls.
 
 ## Development
 

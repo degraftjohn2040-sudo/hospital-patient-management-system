@@ -142,6 +142,7 @@ test("PostgreSQL migrations, patient API, and audit trail", { skip: !databaseUrl
 
     const audit = await pool.query("SELECT action, metadata FROM audit_events ORDER BY id");
     assert.ok(audit.rows.some((row) => row.action === "create_patient"));
+    assert.ok(audit.rows.some((row) => row.action === "lookup_patient_options"));
     assert.ok(audit.rows.some((row) => row.action === "create_appointment"));
     assert.ok(audit.rows.some((row) => row.action === "view_report"));
     assert.ok(audit.rows.every((row) => !JSON.stringify(row.metadata).includes("Synthetic integration record")));

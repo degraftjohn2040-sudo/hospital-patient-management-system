@@ -81,6 +81,7 @@ test("requires explicit production secrets and HTTPS endpoints", () => {
   assert.throws(() => loadConfig(env), /AUTH0_BASE_URL must use HTTPS/);
   env.AUTH0_BASE_URL = "https://careflow.example.com";
   assert.equal(loadConfig(env).nodeEnv, "production");
+  assert.equal(loadConfig({}).timeZone, "Africa/Accra");
   assert.throws(() => loadConfig({ APP_TIME_ZONE: "Not/AZone" }), /APP_TIME_ZONE must be a valid IANA time zone/);
 });
 

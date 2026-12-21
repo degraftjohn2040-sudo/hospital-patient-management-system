@@ -47,7 +47,7 @@ export function loadConfig(env = process.env) {
     sessionSecret: env.AUTH0_SECRET,
     audience: env.AUTH0_AUDIENCE,
     roleClaim: env.AUTH0_ROLE_CLAIM || "https://careflow.example.com/roles",
-    timeZone: env.APP_TIME_ZONE || "UTC",
+    timeZone: env.APP_TIME_ZONE || "Africa/Accra",
   };
   if (!Number.isInteger(config.port) || config.port < 1 || config.port > 65535) {
     throw new Error("PORT must be an integer between 1 and 65535");

@@ -86,7 +86,7 @@
             </article>
             <article class="stat-card">
               <div class="stat-icon blue"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 16 4-5 4 3 5-7"/></svg></div>
-              <div><span>Current admissions</span><strong id="admissionsCount">0</strong><small>Not marked discharged</small></div>
+              <div><span>Active patients</span><strong id="admissionsCount">0</strong><small>Not marked discharged</small></div>
             </article>
             <article class="stat-card">
               <div class="stat-icon amber"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div>
@@ -94,7 +94,7 @@
             </article>
             <article class="stat-card">
               <div class="stat-icon rose"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M12 8v8M8 12h8"/></svg></div>
-              <div><span>Critical cases</span><strong id="criticalCount">0</strong><small class="attention">Requires clinical review</small></div>
+              <div><span>Critical cases</span><strong id="criticalCount">0</strong><small class="attention">Marked critical in record</small></div>
             </article>
           </div>
 
@@ -109,7 +109,7 @@
               </div>
               <div class="table-wrap">
                 <table>
-                  <thead><tr><th>Patient</th><th>MRN</th><th>Diagnosis</th><th>Status</th><th></th></tr></thead>
+                  <thead><tr><th>Patient</th><th>Diagnosis</th><th>Status</th><th></th></tr></thead>
                   <tbody id="recentPatients"></tbody>
                 </table>
               </div>
@@ -196,7 +196,7 @@
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Team member</th><th>Role / title</th><th>Department</th><th>Email</th><th>Status</th><th></th></tr></thead>
+                <thead><tr><th>Team member</th><th>Title</th><th>Department</th><th>Email</th><th>Status</th><th></th></tr></thead>
                 <tbody id="staffTable"></tbody>
               </table>
             </div>
@@ -237,7 +237,7 @@
             <label>Gender<select name="gender" required><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option></select></label>
             <label>Blood type<select name="bloodType"><option value="">Unknown</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label>
             <label>Status<select name="status" required><option>Stable</option><option>Observation</option><option>Critical</option><option>Discharged</option></select></label>
-            <label>Phone<input name="phone" type="tel" placeholder="+1 202 555 0000" /></label>
+            <label>Phone<input name="phone" type="tel" placeholder="+233 20 000 0000" /></label>
             <label>Email<input name="email" type="email" placeholder="patient@example.com" /></label>
             <label class="full">Primary diagnosis<input name="diagnosis" placeholder="Diagnosis or reason for visit" /></label>
             <label>Room / ward<input name="room" placeholder="Ward 1 · A01" /></label>
@@ -262,7 +262,7 @@
             <label class="full">Find patient<input id="appointmentPatientSearch" type="search" placeholder="Search name or medical record number" /></label>
             <label class="full">Patient<select name="patientId" id="appointmentPatient" required><option value="">Select a patient</option></select></label>
             <label class="full">Clinician<select name="clinicianId" id="appointmentClinician" required><option value="">Select a clinician</option></select></label>
-            <label class="full">Date and time (<span id="appointmentTimezoneLabel">UTC</span>)<input name="startsAt" type="datetime-local" required /></label>
+            <label class="full">Date and time (<span id="appointmentTimezoneLabel">Africa/Accra</span>)<input name="startsAt" type="datetime-local" required /></label>
             <label>Duration<select name="durationMinutes"><option>15</option><option selected>30</option><option>45</option><option>60</option><option>90</option><option>120</option></select></label>
             <label>Visit type<select name="visitType"><option>General visit</option><option>Follow-up</option><option>Consultation</option><option>Procedure</option><option>Imaging</option><option>Lab</option></select></label>
           </div>
