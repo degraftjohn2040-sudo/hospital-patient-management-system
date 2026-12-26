@@ -23,21 +23,20 @@ A secure-by-default patient management service and responsive clinical dashboard
 
 ## Local setup
 
-Requirements: Node.js 22+ and PostgreSQL 14+.
+Requirements: Docker Compose and an Auth0 application for sign-in. The Compose stack runs the
+application with PostgreSQL 16 and persists database files in a named local volume; no hosted
+database or paid data API is needed for local evaluation.
 
-1. Create a local database, e.g. `createdb careflow`.
-2. Copy `.env.example` to `.env` and set your Auth0 tenant and application details.
-3. Configure the Auth0 application with callback URL `http://localhost:3000/callback` and logout URL `http://localhost:3000`.
-4. Configure an Auth0 API whose audience matches `AUTH0_AUDIENCE`, and an Auth0 Action that adds the namespaced role claim documented below.
-5. Apply the schema and start the service:
+1. Copy `.env.example` to `.env`; replace the local database password with a random value and configure your Auth0 application values. Do not commit `.env`.
+2. Configure the Auth0 application with callback URL `http://localhost:3000/callback` and logout URL `http://localhost:3000`.
+3. Configure an Auth0 API whose audience matches `AUTH0_AUDIENCE`, and an Auth0 Action that adds the namespaced role claim documented below.
+4. Build and start the local stack:
 
 ```bash
-npm ci
-npm run migrate
-npm start
+docker compose up --build
 ```
 
-Open `http://localhost:3000`. Patient APIs require Auth0 authentication and a recognized role. For local setup, use TLS-capable reverse proxy or Auth0 local settings as appropriate; production enforces HTTPS URLs and secure cookies.
+Open `http://localhost:3000`. PostgreSQL data remains in the `careflow-postgres` Docker volume after the containers stop. `docker compose down -v` permanently deletes that local database. Patient APIs require Auth0 authentication and a recognized role. The app deliberately keeps patient data in PostgreSQL, not browser storage. For local setup, use TLS-capable reverse proxy or Auth0 local settings as appropriate; production enforces HTTPS URLs and secure cookies.
 
 ## Auth0 role claim
 
